@@ -46,17 +46,17 @@
       - "{{ project_dir }}/grafana-datasource.yml:/etc/grafana/provisioning/datasources/cybertrap.yml:ro"
 
 - name: Déployer le reverse proxy Nginx HTTPS sur le port 443
-community.docker.docker_container:
-name: CT-proxy
-image: "{{ image_nginx }}"
-state: started
-restart_policy: always
-recreate: true
-ports:
-  - "{{ port_dashboard_https }}:443"
-networks:
-  - name: "{{ internal_network_name }}"
-    ipv4_address: "{{ ip_proxy }}"
-volumes:
-  - "{{ project_dir }}/nginx.conf:/etc/nginx/conf.d/default.conf:ro"
-  - "{{ project_dir }}/certs:/etc/nginx/certs:ro"
+  community.docker.docker_container:
+    name: CT-proxy
+    image: "{{ image_nginx }}"
+    state: started
+    restart_policy: always
+    recreate: true
+    ports:
+      - "{{ port_dashboard_https }}:443"
+    networks:
+      - name: "{{ internal_network_name }}"
+        ipv4_address: "{{ ip_proxy }}"
+    volumes:
+      - "{{ project_dir }}/nginx.conf:/etc/nginx/conf.d/default.conf:ro"
+      - "{{ project_dir }}/certs:/etc/nginx/certs:ro"
