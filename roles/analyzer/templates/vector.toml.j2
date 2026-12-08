@@ -3,32 +3,34 @@ type = "file"
 include = ["/var/log/honeypot/web/*.json"]
 read_from = "beginning"
 
-[transforms.parse_web_json]
+[sources.ssh_honeypot_logs]
+type = "file"
+include = ["/var/log/honeypot/cowrie/cowrie.json*"]
+read_from = "beginning"
+
+[transforms.parse_events]
 type = "remap"
-inputs = ["web_honeypot_logs"]
+inputs = ["web_honeypot_logs", "ssh_honeypot_logs"]
 source = '''
 parsed, err = parse_json(.message)
 if err == null {
   . = merge(., parsed)
 }
-if !exists(.source_ip) {
-  .source_ip = "127.0.0.1"
+.source_ip = to_string(.src_ip) ?? to_string(.source_ip) ?? "127.0.0.1"
+if starts_with(.file, "/var/log/honeypot/cowrie") {
+  .service = "ssh_cowrie"
+  .target_path = to_string(.eventid) ?? "ssh"
+} else {
+  .service = "web_flask"
+  .target_path = to_string(.path) ?? "/"
 }
-if !exists(.service) {
-  .service = "web_honeypot"
-}
-if !exists(.path) {
-  .path = "/"
-}
-if !exists(.username) {
-  .username = ""
-}
-if !exists(.password) {
-  .password = ""
-}
+.username = to_string(.username) ?? ""
+.password = to_string(.password) ?? ""
+.country_code = if starts_with(.source_ip, "192.168.") || starts_with(.source_ip, "10.") || .source_ip == "127.0.0.1" { "LOCAL" } else { "EXT" }
 '''
 
-[sinks.console_debug]
-type = "console"
-inputs = ["parse_web_json"]
-encoding.codec = "json"
+[sinks.postgres_sink]
+type = "postgres"
+inputs = ["parse_events"]
+endpoint = "postgres://{{ vault_db_user }}:{{ vault_db_password }}@{{ ip_db }}:5432/cybertrap"
+table = "security_events"

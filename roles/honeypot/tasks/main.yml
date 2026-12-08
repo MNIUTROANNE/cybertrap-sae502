@@ -21,3 +21,17 @@
       - "{{ port_honeypot_web }}:8080"
     volumes:
       - "{{ project_dir }}/logs/web:/var/log/honeypot"
+
+- name: Déployer le conteneur leurre SSH Cowrie sur le réseau DMZ
+  community.docker.docker_container:
+    name: CT-honeypot-ssh
+    image: "{{ image_cowrie }}"
+    state: started
+    restart_policy: always
+    networks:
+      - name: "{{ dmz_network_name }}"
+        ipv4_address: "{{ ip_honeypot_ssh }}"
+    ports:
+      - "{{ port_honeypot_ssh }}:2222"
+    volumes:
+      - "{{ project_dir }}/logs/cowrie:/cowrie/cowrie-git/var/log/cowrie"

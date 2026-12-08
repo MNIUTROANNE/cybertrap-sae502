@@ -23,6 +23,12 @@
     dest: "{{ project_dir }}/nginx.conf"
     mode: "0644"
 
+- name: Déployer le provisioning datasource Grafana
+  ansible.builtin.template:
+    src: datasource.yml.j2
+    dest: "{{ project_dir }}/grafana-datasource.yml"
+    mode: "0644"
+
 - name: Déployer le conteneur Grafana 11.3.0
   community.docker.docker_container:
     name: CT-dashboard
@@ -36,6 +42,8 @@
     networks:
       - name: "{{ internal_network_name }}"
         ipv4_address: "{{ ip_dashboard }}"
+    volumes:
+      - "{{ project_dir }}/grafana-datasource.yml:/etc/grafana/provisioning/datasources/cybertrap.yml:ro"
 
 - name: Déployer le reverse proxy Nginx HTTPS sur le port 443
   community.docker.docker_container:

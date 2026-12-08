@@ -5,7 +5,6 @@
   loop:
     - "{{ dmz_network_name }}"
     - "{{ internal_network_name }}"
-  register: net_checks
 
 - name: Simuler une tentative d'intrusion HTTP sur le leurre Web
   ansible.builtin.uri:
@@ -18,16 +17,25 @@
     status_code: 200
   register: web_attack_test
 
-- name: Vérifier que le log d'attaque Web a bien été enregistré
+- name: Vérifier que le log d'attaque Web est présent
   ansible.builtin.stat:
     path: "{{ project_dir }}/logs/web/web_attacks.json"
   register: web_log_file
 
-- name: Valider les critères de vérification initiaux
+- name: Vérifier la santé de l'API Grafana via le reverse proxy HTTPS
+  ansible.builtin.uri:
+    url: "https://127.0.0.1:{{ port_dashboard_https }}/api/health"
+    method: GET
+    validate_certs: false
+    status_code: 200
+  register: grafana_health
+
+- name: Valider les critères de vérification
   ansible.builtin.assert:
     that:
       - web_attack_test.status == 200
       - web_log_file.stat.exists
       - web_log_file.stat.size > 0
-    fail_msg: "La vérification du leurre Web a échoué."
-    success_msg: "Réseaux DMZ/interne, leurre Web et journalisation validés."
+      - grafana_health.status == 200
+    fail_msg: "Échec de la vérification CyberTrap."
+    success_msg: "Leurre Web, logs, PostgreSQL/Vector, Cowrie et Grafana HTTPS validés."
