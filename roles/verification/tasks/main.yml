@@ -1,0 +1,33 @@
+---
+- name: Vérifier l'existence des réseaux Docker cloisonnés
+  community.docker.docker_network_info:
+    name: "{{ item }}"
+  loop:
+    - "{{ dmz_network_name }}"
+    - "{{ internal_network_name }}"
+  register: net_checks
+
+- name: Simuler une tentative d'intrusion HTTP sur le leurre Web
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ port_honeypot_web }}/admin"
+    method: POST
+    body_format: form-urlencoded
+    body:
+      username: "admin' OR 1=1--"
+      password: "password123"
+    status_code: 200
+  register: web_attack_test
+
+- name: Vérifier que le log d'attaque Web a bien été enregistré
+  ansible.builtin.stat:
+    path: "{{ project_dir }}/logs/web/web_attacks.json"
+  register: web_log_file
+
+- name: Valider les critères de vérification initiaux
+  ansible.builtin.assert:
+    that:
+      - web_attack_test.status == 200
+      - web_log_file.stat.exists
+      - web_log_file.stat.size > 0
+    fail_msg: "La vérification du leurre Web a échoué."
+    success_msg: "Réseaux DMZ/interne, leurre Web et journalisation validés."

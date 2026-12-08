@@ -1,0 +1,15 @@
+---
+- name: Déploiement automatisé de la plateforme CyberTrap
+  hosts: cybertrap_host
+  become: true
+  vars_files:
+    - group_vars/all/vars.yml
+    - group_vars/all/vault.yml
+
+  roles:
+    - role: common
+    - role: network
+    - role: honeypot
+    - role: analyzer
+    - role: dashboard
+    - role: verification

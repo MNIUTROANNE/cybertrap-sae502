@@ -1,0 +1,13 @@
+---
+- name: Créer le réseau DMZ isolé pour le honeypot
+  community.docker.docker_network:
+    name: "{{ dmz_network_name }}"
+    ipam_config:
+      - subnet: "{{ dmz_subnet }}"
+
+- name: Créer le réseau interne isolé
+  community.docker.docker_network:
+    name: "{{ internal_network_name }}"
+    internal: true
+    ipam_config:
+      - subnet: "{{ internal_subnet }}"

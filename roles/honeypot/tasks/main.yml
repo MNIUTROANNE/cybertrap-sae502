@@ -1,0 +1,23 @@
+---
+- name: Construire l'image Docker du leurre Web Flask
+  community.docker.docker_image:
+    name: cybertrap-flask-honeypot
+    tag: "1.0"
+    source: build
+    build:
+      path: "{{ playbook_dir }}/app/flask-honeypot"
+      pull: true
+
+- name: Déployer le conteneur leurre Web Flask sur le réseau DMZ
+  community.docker.docker_container:
+    name: CT-honeypot-web
+    image: "cybertrap-flask-honeypot:1.0"
+    state: started
+    restart_policy: always
+    networks:
+      - name: "{{ dmz_network_name }}"
+        ipv4_address: "{{ ip_honeypot_web }}"
+    ports:
+      - "{{ port_honeypot_web }}:8080"
+    volumes:
+      - "{{ project_dir }}/logs/web:/var/log/honeypot"

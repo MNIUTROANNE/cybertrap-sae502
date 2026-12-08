@@ -1,0 +1,17 @@
+---
+- name: Créer les répertoires de travail et de logs CyberTrap
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ project_dir }}"
+    - "{{ project_dir }}/logs/web"
+    - "{{ project_dir }}/logs/cowrie"
+    - "{{ project_dir }}/certs"
+
+- name: Vérifier que le démon Docker est actif
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: true

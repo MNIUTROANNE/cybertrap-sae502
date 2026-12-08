@@ -1,0 +1,26 @@
+---
+project_dir: /opt/cybertrap
+
+dmz_network_name: cybertrap_dmz_net
+dmz_subnet: 192.168.100.0/24
+internal_network_name: cybertrap_internal_net
+internal_subnet: 192.168.101.0/24
+
+ip_honeypot_ssh: 192.168.100.10
+ip_honeypot_web: 192.168.100.11
+ip_analyzer: 192.168.101.20
+ip_db: 192.168.101.21
+ip_dashboard: 192.168.101.30
+ip_proxy: 192.168.101.40
+
+image_cowrie: "cowrie/cowrie:2.6.1"
+image_python: "python:3.12-slim"
+image_vector: "timberio/vector:0.42.0-alpine"
+image_postgres: "postgres:16-alpine"
+image_grafana: "grafana/grafana:11.3.0"
+image_nginx: "nginx:1.27-alpine"
+
+port_honeypot_ssh: 2222
+port_honeypot_web: 8080
+port_dashboard_https: 443
+log_retention_days: 30
