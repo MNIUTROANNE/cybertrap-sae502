@@ -1,0 +1,34 @@
+[sources.web_honeypot_logs]
+type = "file"
+include = ["/var/log/honeypot/web/*.json"]
+read_from = "beginning"
+
+[transforms.parse_web_json]
+type = "remap"
+inputs = ["web_honeypot_logs"]
+source = '''
+parsed, err = parse_json(.message)
+if err == null {
+  . = merge(., parsed)
+}
+if !exists(.source_ip) {
+  .source_ip = "127.0.0.1"
+}
+if !exists(.service) {
+  .service = "web_honeypot"
+}
+if !exists(.path) {
+  .path = "/"
+}
+if !exists(.username) {
+  .username = ""
+}
+if !exists(.password) {
+  .password = ""
+}
+'''
+
+[sinks.console_debug]
+type = "console"
+inputs = ["parse_web_json"]
+encoding.codec = "json"

@@ -1,0 +1,36 @@
+---
+- name: Déployer la configuration Vector
+  ansible.builtin.template:
+    src: vector.toml.j2
+    dest: "{{ project_dir }}/vector.toml"
+    mode: "0644"
+
+- name: Déployer le conteneur base de données PostgreSQL 16
+  community.docker.docker_container:
+    name: CT-db
+    image: "{{ image_postgres }}"
+    state: started
+    restart_policy: always
+    env:
+      POSTGRES_USER: "{{ vault_db_user }}"
+      POSTGRES_PASSWORD: "{{ vault_db_password }}"
+      POSTGRES_DB: cybertrap
+    networks:
+      - name: "{{ internal_network_name }}"
+        ipv4_address: "{{ ip_db }}"
+    volumes:
+      - "{{ project_dir }}/pgdata:/var/lib/postgresql/data"
+
+- name: Déployer le conteneur pipeline Vector
+  community.docker.docker_container:
+    name: CT-analyzer
+    image: "{{ image_vector }}"
+    state: started
+    restart_policy: always
+    command: ["--config", "/etc/vector/vector.toml"]
+    networks:
+      - name: "{{ internal_network_name }}"
+        ipv4_address: "{{ ip_analyzer }}"
+    volumes:
+      - "{{ project_dir }}/vector.toml:/etc/vector/vector.toml:ro"
+      - "{{ project_dir }}/logs/web:/var/log/honeypot/web:ro"
