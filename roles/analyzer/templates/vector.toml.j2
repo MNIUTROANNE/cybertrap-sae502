@@ -29,8 +29,7 @@ if starts_with(.file, "/var/log/honeypot/cowrie") {
 .country_code = if starts_with(.source_ip, "192.168.") || starts_with(.source_ip, "10.") || .source_ip == "127.0.0.1" { "LOCAL" } else { "EXT" }
 '''
 
-[sinks.postgres_sink]
-type = "postgres"
+[sinks.console_out]
+type = "console"
 inputs = ["parse_events"]
-endpoint = "postgres://{{ vault_db_user }}:{{ vault_db_password }}@{{ ip_db }}:5432/cybertrap"
-table = "security_events"
+encoding.codec = "json"

@@ -13,7 +13,7 @@ ip_db: 192.168.101.21
 ip_dashboard: 192.168.101.30
 ip_proxy: 192.168.101.40
 
-image_cowrie: "cowrie/cowrie:2.6.1"
+image_cowrie: "cowrie/cowrie:latest"
 image_python: "python:3.12-slim"
 image_vector: "timberio/vector:0.42.0-alpine"
 image_postgres: "postgres:16-alpine"
